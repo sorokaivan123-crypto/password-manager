@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Менеджер паролів (демо)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 20px 24px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    h2 {
+      margin: 16px 0 8px;
+      font-size: 18px;
+    }
+    p {
+      margin: 4px 0;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #d1d5db;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px #6366f1;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #6366f1;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    button.secondary {
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+    }
+    button.small {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+    .danger {
+      color: #f97373;
+      font-size: 13px;
+    }
+    .success {
+      color: #4ade80;
+      font-size: 13px;
+    }
+    .entries {
+      margin-top: 12px;
+      border-top: 1px solid #1f2937;
+      padding-top: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .entry {
+      padding: 8px 0;
+      border-bottom: 1px dashed #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #e5e7eb;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #9ca3af;
+    }
+    .field-line {
+      font-size: 13px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .password-mask {
+      font-family: "SF Mono", "Consolas", monospace;
+      letter-spacing: 0.08em;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .logout-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: #111827;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .muted {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Login screen -->
+    <div id="loginView">
+      <h1>Менеджер паролів</h1>
+      <p>Навчальний приклад. Не використовуйте для реальних паролів.</p>
+
+      <h2>Вхід до сейфа</h2>
+      <label for="masterPassword">Майстер-пароль</label>
+      <input type="password" id="masterPassword" placeholder="Введіть майстер-пароль" />
+      <button id="unlockBtn">Увійти / Створити сейф</button>
+
+      <p class="muted">
+        Якщо сейф не існує — він буде створений з цим майстер-паролем.
+      </p>
+      <p id="loginMessage" class="danger" style="display:none;"></p>
+    </div>
+
+    <!-- App screen -->
+    <div id="appView" style="display:none;">
+      <div class="top-row">
+        <div>
+          <h1>Мої паролі</h1>
+          <p class="muted">Дані зберігаються зашифрованими в браузері.</p>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Вийти</button>
+      </div>
+
+      <h2>Додати запис</h2>
+      <label>Сервіс / сайт</label>
+      <input id="serviceInput" type="text" placeholder="Gmail, Instagram..." />
+
+      <label>Логін / email</label>
+      <input id="loginInput" type="text" placeholder="user@gmail.com" />
+
+      <label>Пароль</label>
+      <input id="passwordInput" type="text" placeholder="Введіть пароль" />
+
+      <button id="addEntryBtn">+ Додати запис</button>
+      <p id="saveMessage" class="success" style="display:none;">Збережено!</p>
+
+      <h2>Збережені записи</h2>
+      <div id="entriesContainer" class="entries"></div>
+
+      <p class="muted">Паролі розшифровуються лише в оперативній пам'яті.</p>
+    </div>
+  </div>
+
+  <script>
+    function arrayToBase64(arr) {
+      let s = "";
+      for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+      return btoa(s);
+    }
+    function base64ToArray(b64) {
+      const s = atob(b64);
+      const out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+      return out;
+    }
+
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    async function deriveKey(pass, salt) {
+      const material = await crypto.subtle.importKey(
+        "raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt,
+          iterations: 250000,
+          hash: "SHA-256"
+        },
+        material,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptData(key, obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = enc.encode(JSON.stringify(obj));
+      const encrypted = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        data
+      );
+      return {
+        iv: arrayToBase64(iv),
+        data: arrayToBase64(new Uint8Array(encrypted))
+      };
+    }
+
+    async function decryptData(key, payload) {
+      const iv = base64ToArray(payload.iv);
+      const data = base64ToArray(payload.data);
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        key,
+        data
+      );
+      return JSON.parse(dec.decode(new Uint8Array(decrypted)));
+    }
+
+    const SALT_KEY = "pm_salt";
+    const DATA_KEY = "pm_data";
+
+    let currentKey = null;
+    let entries = [];
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const masterPasswordInput = document.getElementById("masterPassword");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    const serviceInput = document.getElementById("serviceInput");
+    const loginInput = document.getElementById("loginInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const addEntryBtn = document.getElementById("addEntryBtn");
+
+    const entriesContainer = document.getElementById("entriesContainer");
+    const saveMessage = document.getElementById("saveMessage");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginMessage = document.getElementById("loginMessage");
+
+    function renderEntries() {
+      entriesContainer.innerHTML = "";
+      if (!entries.length) {
+        entriesContainer.innerHTML = "<p class='muted'>Поки немає записів.</p>";
+        return;
+      }
+      entries.forEach((e, i) => {
+        const div = document.createElement("div");
+        div.className = "entry";
+
+        div.innerHTML = `
+          <div class="entry-header">
+            <span>${e.service}</span>
+            <span class="badge">#${i + 1}</span>
+          </div>
+          <div class="field-line">
+            <span>Логін:</span><span>${e.login}</span>
+          </div>
+        `;
+
+        const passLine = document.createElement("div");
+        passLine.className = "field-line";
+
+        const mask = document.createElement("span");
+        mask.className = "password-mask";
+        mask.textContent = "●●●●●●●●";
+
+        const toggle = document.createElement("button");
+        toggle.className = "small secondary";
+        toggle.textContent = "Показати";
+
+        let visible = false;
+        toggle.onclick = () => {
+          visible = !visible;
+          mask.textContent = visible ? e.password : "●●●●●●●●";
+          toggle.textContent = visible ? "Сховати" : "Показати";
+        };
+
+        passLine.append("Пароль:", mask, toggle);
+        div.appendChild(passLine);
+
+        entriesContainer.appendChild(div);
+      });
+    }
+
+    async function saveEntries() {
+      const encrypted = await encryptData(currentKey, { entries });
+      localStorage.setItem(DATA_KEY, JSON.stringify(encrypted));
+      saveMessage.style.display = "block";
+      setTimeout(() => saveMessage.style.display = "none", 1500);
+      renderEntries();
+    }
+
+    unlockBtn.onclick = async () => {
+      const pass = masterPasswordInput.value.trim();
+      if (!pass) return;
+
+      let salt = localStorage.getItem(SALT_KEY);
+      let saltBytes;
+
+      try {
+        if (!salt) {
+          saltBytes = crypto.getRandomValues(new Uint8Array(16));
+          localStorage.setItem(SALT_KEY, arrayToBase64(saltBytes));
+          currentKey = await deriveKey(pass, saltBytes);
+          entries = [];
+          await saveEntries();
+        } else {
+          saltBytes = base64ToArray(salt);
+          currentKey = await deriveKey(pass, saltBytes);
+          const encrypted = JSON.parse(localStorage.getItem(DATA_KEY));
+          const decrypted = await decryptData(currentKey, encrypted);
+          entries = decrypted.entries || [];
+        }
+
+        loginView.style.display = "none";
+        appView.style.display = "block";
+        renderEntries();
+      } catch {
+        loginMessage.style.display = "block";
+        loginMessage.textContent = "Невірний майстер-пароль!";
+      }
+    };
+
+    addEntryBtn.onclick = async () => {
+      const service = serviceInput.value.trim();
+      const login = loginInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (!service || !password) return;
+
+      entries.push({ service, login, password });
+      serviceInput.value = "";
+      loginInput.value = "";
+      passwordInput.value = "";
+
+      await saveEntries();
+    };
+
+    logoutBtn.onclick = () => {
+      currentKey = null;
+      entries = [];
+      appView.style.display = "none";
+      loginView.style.display = "block";
+    };
+  </script>
+</body>
+</html>
